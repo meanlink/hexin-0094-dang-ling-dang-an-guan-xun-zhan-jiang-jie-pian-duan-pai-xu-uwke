@@ -97,11 +97,21 @@ def acknowledge(conn, data, role=None):
 def history(conn, data, role=None):
     ticket = archive.text(data, "ticket")
     queue = read_queue(conn, ticket)
+    timeline = json.loads(queue["timeline"])
     events = [dict(row) for row in conn.execute(
         "SELECT position,recording,revision,device,heard FROM listening_receipts WHERE ticket=? ORDER BY position", (ticket,)
     )]
-    return {"ticket": ticket, "tour": queue["tour"], "planned": len(json.loads(queue["timeline"])),
-            "heard": sum(row["heard"] > 0 for row in events), "events": events}
+    seat = conn.execute(
+        "SELECT pa.role, pa.recording, pa.revision FROM party_assignments pa "
+        "JOIN listening_parties p ON p.party=pa.party WHERE pa.ticket=?", (ticket,)
+    ).fetchone()
+    result = {"ticket": ticket, "tour": queue["tour"], "planned": len(timeline),
+              "heard": sum(row["heard"] > 0 for row in events), "events": events,
+              "planned_segments": timeline}
+    if seat is not None:
+        result["party"] = {"role": seat["role"], "recording": seat["recording"],
+                           "revision": seat["revision"]}
+    return result
 
 
 def return_player(conn, data, role=None):

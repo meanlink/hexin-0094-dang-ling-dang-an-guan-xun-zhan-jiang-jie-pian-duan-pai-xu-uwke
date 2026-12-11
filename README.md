@@ -9,6 +9,7 @@
 ```sh
 python3 --version
 python3 -m app demo
+python3 -m app demo-party
 python3 -m unittest -q
 python3 -m app seed
 python3 -m app commands --role operator
@@ -26,6 +27,7 @@ docker compose up -d --build --wait
 - `domain/exhibition.py` 管展区可访问区间和布展版号。
 - `domain/listeners.py` 管字幕、语言、时长和同意期限。
 - `domain/programme.py` 计算可播放队列并说明覆盖缺口。
+- `domain/parties.py` 为预约团平衡分配单段录音并签试听单。
 - `domain/playback.py` 在现场复核版本并登记播放回执。
 - `runtime/` 处理 HMAC 签名、HTTP、持久化和后台作业。
 - `tests/` 可用 unittest 自发现，也可在已带 pytest 的环境中运行 `pytest -q`。

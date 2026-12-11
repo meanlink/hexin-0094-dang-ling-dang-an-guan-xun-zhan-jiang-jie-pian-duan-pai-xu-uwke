@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from hashlib import sha256
 import json
 
-from domain import archive, exhibition, listeners
+from domain import archive, exhibition, listeners, parties
 from runtime.errors import BusinessError
 
 URGENCY_HORIZON = 86400 * 14
@@ -117,10 +117,21 @@ def assembly(conn, tour_key, alias, now):
 
 
 def preview(conn, data, role=None):
-    return assembly(conn, archive.text(data, "tour"), archive.text(data, "alias"), archive.timepoint(data, "now"))
+    if "aliases" in data and "alias" not in data:
+        return parties.preview(conn, data, role)
+    if "party" in data and "alias" not in data:
+        return parties.preview(conn, data, role)
+    now = archive.timepoint(data, "now")
+    if "alias" in data and parties.seated(conn, data):
+        return parties.preview_alias(conn, data, now)
+    return assembly(conn, archive.text(data, "tour"), archive.text(data, "alias"), now)
 
 
 def build(conn, data, role=None):
+    if "aliases" in data and "alias" not in data:
+        return parties.issue(conn, data, role)
+    if "alias" in data and parties.seated(conn, data):
+        return parties.issue(conn, data, role)
     ticket = archive.text(data, "ticket")
     previous = conn.execute("SELECT 1 FROM listening_queues WHERE ticket=?", (ticket,)).fetchone()
     if previous:

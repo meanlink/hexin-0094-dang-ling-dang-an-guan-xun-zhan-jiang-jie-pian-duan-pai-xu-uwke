@@ -1,5 +1,5 @@
 """Auditable operation names and role access for the archive desk."""
-from domain import archive, exhibition, listeners, playback, programme
+from domain import archive, exhibition, listeners, parties, playback, programme
 
 ALL = ("viewer", "operator", "admin")
 STAFF = ("operator", "admin")
@@ -22,8 +22,12 @@ OPERATIONS = {
     "consent-history": (listeners.consent_history, ADMIN),
     "upcoming-expirations": (listeners.upcoming_expirations, STAFF),
     "profile-status": (listeners.explain, STAFF),
+    "open-listening-party": (parties.open_party, STAFF),
+    "close-listening-party": (parties.close_party, STAFF),
+    "listening-party": (parties.preview, ALL),
     "preview-listening-queue": (programme.preview, ALL),
     "issue-listening-queue": (programme.build, STAFF),
+    "issue-party-tickets": (parties.issue, STAFF),
     "offer-segment": (playback.offer, STAFF),
     "acknowledge-segment": (playback.acknowledge, STAFF),
     "return-player": (playback.return_player, STAFF),
@@ -31,5 +35,5 @@ OPERATIONS = {
     "playback-history": (playback.history, STAFF),
 }
 NO_REPLAY = {"live-recordings", "tour-programme", "profile-status", "preview-listening-queue",
-             "offer-segment", "playback-history", "visitor-calendar",
+             "offer-segment", "playback-history", "visitor-calendar", "listening-party",
              "consent-history", "upcoming-expirations", "device-summary"}
